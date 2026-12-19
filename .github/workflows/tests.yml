@@ -54,3 +54,42 @@ jobs:
 
       - name: Tests
         run: ./vendor/bin/phpunit
+  deploy:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    concurrency: deploy-post
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Use the VM's PHP 8.2
+        run: echo "/opt/php-8.2.36/bin" >> "$GITHUB_PATH"
+
+      - name: Install PHP dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Sync files to web root
+        run: |
+          mkdir -p /var/www/post/storage/{app/public,framework/{cache/data,sessions,views},logs} /var/www/post/bootstrap/cache
+          rsync -a --delete \
+            --exclude='.git/' --exclude='node_modules/' --exclude='.env' \
+            --exclude='/storage/' --exclude='/database/database.sqlite' \
+            ./ /var/www/post/
+
+      - name: Release
+        working-directory: /var/www/post
+        run: |
+          touch database/database.sqlite
+          grep -q '^APP_KEY=.\+' .env || php artisan key:generate --force
+          php artisan migrate --force
+          php artisan storage:link || true
+          php artisan optimize
+          chgrp -R www-data storage bootstrap/cache database
+          chmod -R ug+rwX storage bootstrap/cache database
