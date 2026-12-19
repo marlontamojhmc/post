@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { defineProps } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { route } from 'ziggy-js';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -17,7 +16,13 @@ const props = defineProps<{
 }>();
 
 // Null-safe fallback
-const posts = props.posts ?? { data: [], current_page: 1, per_page: 10, links: [] };
+const posts = props.posts ?? {
+  data: [],
+  current_page: 1,
+  per_page: 10,
+  total: 0,
+  links: [],
+};
 
 // Breadcrumbs
 const breadcrumbs: BreadcrumbItem[] = [
@@ -26,7 +31,6 @@ const breadcrumbs: BreadcrumbItem[] = [
 </script>
 
 <template>
-  <!-- Only one AppLayout wrapper -->
   <AppLayout :breadcrumbs="breadcrumbs">
     <!-- Header -->
     <div class="flex justify-between items-center mb-4">
@@ -71,11 +75,12 @@ const breadcrumbs: BreadcrumbItem[] = [
       <Link
         v-for="link in posts.links"
         :key="link.label"
-        v-html="link.label"
         :href="link.url ?? '#'"
-        class="px-3 py-1 border rounded disabled:opacity-50 hover:bg-gray-100 transition"
+        class="px-3 py-1 border rounded hover:bg-gray-100 transition"
         :class="{ 'opacity-50 cursor-not-allowed': !link.url }"
-      />
+      >
+        <span v-html="link.label" />
+      </Link>
     </div>
   </AppLayout>
 </template>

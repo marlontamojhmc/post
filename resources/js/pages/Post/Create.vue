@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3'
-import AppLayout from '@/layouts/AppLayout.vue'
-import { route } from 'ziggy-js'
-import type { BreadcrumbItem } from '@/types'
 import { computed } from 'vue'
+import { route } from 'ziggy-js'
+import AppLayout from '@/layouts/AppLayout.vue'
+import type { BreadcrumbItem } from '@/types'
 
 interface User {
   id: number

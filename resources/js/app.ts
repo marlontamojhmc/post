@@ -1,24 +1,23 @@
 // resources/js/app.ts
 import { createInertiaApp } from '@inertiajs/vue3';
+import Echo from 'laravel-echo';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import Pusher from 'pusher-js';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
+import { ZiggyVue } from 'ziggy-js';
 import '../css/app.css';
 import { initializeTheme } from './composables/useAppearance';
+import { Ziggy } from './ziggy'; // run `php artisan ziggy:generate resources/js/ziggy.ts` if missing
 
-// --- Ziggy imports ---
-import { ZiggyVue } from 'ziggy-js';
-import { Ziggy } from './ziggy'; // make sure you ran `php artisan ziggy:generate resources/js/ziggy.ts`
 declare global {
     interface Window {
-        Pusher: any;
-        Echo: any;
+        Pusher: typeof Pusher;
+        Echo: Echo<'reverb'>;
     }
 }
-// --- Reverb / Echo setup ---
-import Echo from 'laravel-echo';
-import Pusher from 'pusher-js';
 
+// --- Reverb / Echo setup ---
 window.Pusher = Pusher;
 window.Echo = new Echo({
     broadcaster: 'reverb',
@@ -29,6 +28,7 @@ window.Echo = new Echo({
     forceTLS: import.meta.env.VITE_REVERB_SCHEME === 'https',
     enabledTransports: ['ws', 'wss'],
 });
+
 // --- Inertia App ---
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 

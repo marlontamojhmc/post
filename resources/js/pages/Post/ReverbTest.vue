@@ -1,6 +1,6 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, nextTick } from 'vue';
-import { usePage, router } from '@inertiajs/vue3';
+
 
 const page = usePage();
 
