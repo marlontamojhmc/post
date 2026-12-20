@@ -16,6 +16,7 @@
         "laravel/reverb": "*",
         "laravel/tinker": "^2.10.1",
         "laravel/wayfinder": "^0.1.9",
+        "nwidart/laravel-modules": "12.0",
         "tightenco/ziggy": "^2.6"
     },
     "require-dev": {
@@ -88,17 +89,23 @@
         ]
     },
     "extra": {
-        "laravel": {
-            "dont-discover": []
-        }
+    "laravel": {
+        "dont-discover": []
     },
+    "merge-plugin": {
+        "include": [
+            "Modules/*/composer.json"
+        ]
+    }
+},
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "wikimedia/composer-merge-plugin": true
         }
     },
     "minimum-stability": "stable",
