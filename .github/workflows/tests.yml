@@ -62,6 +62,9 @@ jobs:
     concurrency: deploy-post
 
     steps:
+      - name: Start deployment timer
+        run: echo "DEPLOY_START=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -94,3 +97,29 @@ jobs:
           php artisan optimize
           chgrp -R www-data storage bootstrap/cache database
           chmod -R ug+rwX storage bootstrap/cache database
+
+      - name: Record deployment result
+        if: always()
+        env:
+          DEPLOY_STATUS: ${{ job.status }}
+          COMMIT_SHA: ${{ github.sha }}
+          BRANCH_NAME: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          END_TIME=$(date +%s)
+          START_TIME="${DEPLOY_START:-$END_TIME}"
+          DURATION=$((END_TIME - START_TIME))
+          TIMESTAMP=$(date -u '+%Y-%m-%d %H:%M:%S UTC')
+
+          printf '%s | repository=%s | branch=%s | commit=%s | status=%s | duration=%ss | run_id=%s\n' \
+            "$TIMESTAMP" \
+            "$REPOSITORY" \
+            "$BRANCH_NAME" \
+            "$COMMIT_SHA" \
+            "$DEPLOY_STATUS" \
+            "$DURATION" \
+            "$RUN_ID" \
+            >> /var/log/post-deployments.log
+
+          echo "Deployment result recorded."
